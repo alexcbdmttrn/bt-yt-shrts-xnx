@@ -2,15 +2,14 @@ name: Bot Herbolaria Unificado (Shorts 12:00 + Largos 19:00 CDMX)
 
 on:
   schedule:
-    # SHORTS: 12:00 CDMX diario = 18:00 UTC
+    # 18:00 UTC = 12:00 CDMX → SHORT diario
     - cron: '0 18 * * *'
-    # LARGOS: 19:00 CDMX = 01:00 UTC (siguiente día)
-    # El bot decide internamente si publica (cada 2 días = 44-52h)
+    # 01:00 UTC = 19:00 CDMX → chequeo de LARGO (el bot publica solo cada ~44-52h)
     - cron: '0 1 * * *'
   workflow_dispatch:
     inputs:
       modo:
-        description: 'Modo: short | largo | auto (auto = por hora actual)'
+        description: 'Modo: short | largo | auto'
         required: false
         default: 'auto'
       forzar:
@@ -26,10 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # BOT_MODE: short (18:00 UTC) | largo (01:00 UTC) | auto (detecta por hora)
       BOT_MODE: ${{ github.event.inputs.modo || (github.event.schedule == '0 18 * * *' && 'short' || 'largo') }}
       FORZAR_PUBLICACION: ${{ github.event.inputs.forzar || '0' }}
-      
+
     steps:
       - name: Checkout repositorio
         uses: actions/checkout@v4
