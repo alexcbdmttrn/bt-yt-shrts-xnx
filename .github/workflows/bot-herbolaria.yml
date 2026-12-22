@@ -1,0 +1,59 @@
+name: Bot Herbolaria Unificado (Shorts 12:00 + Largos 19:00 CDMX)
+
+on:
+  schedule:
+    # SHORTS: 12:00 CDMX diario = 18:00 UTC
+    - cron: '0 18 * * *'
+    # LARGOS: 19:00 CDMX = 01:00 UTC (siguiente día)
+    # El bot decide internamente si publica (cada 2 días = 44-52h)
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'Modo: short | largo | auto (auto = por hora actual)'
+        required: false
+        default: 'auto'
+      forzar:
+        description: 'Forzar publicación (1 = sí, solo pruebas)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # BOT_MODE: short (18:00 UTC) | largo (01:00 UTC) | auto (detecta por hora)
+      BOT_MODE: ${{ github.event.inputs.modo || (github.event.schedule == '0 18 * * *' && 'short' || 'largo') }}
+      FORZAR_PUBLICACION: ${{ github.event.inputs.forzar || '0' }}
+      
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar bot herbolaria unificado
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YOUTUBE_USER_TOKEN: ${{ secrets.YOUTUBE_USER_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HUGGINGFACE_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+        run: python bot_herbolaria_unificado.py
+
+      - name: Commit y push del estado
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Actualizar estado herbolaria [skip ci]"
+          file_pattern: "estado_herbolaria.json estado_largos_herbolaria.json ingredientes_usados.json ingredientes_largos_usados.json titulos_herbolaria_publicados.json titulos_largos_publicados.json videos_largos_recientes.json pendientes.md autocompletado_cache.json miniaturas_largos_historial.json"
