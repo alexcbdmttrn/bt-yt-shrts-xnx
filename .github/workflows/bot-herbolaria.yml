@@ -2,9 +2,7 @@ name: Bot Herbolaria Unificado (Shorts 12:00 + Largos 19:00 CDMX)
 
 on:
   schedule:
-    # 18:00 UTC = 12:00 CDMX → SHORT diario
     - cron: '0 18 * * *'
-    # 01:00 UTC = 19:00 CDMX → chequeo de LARGO (el bot publica solo cada ~44-52h)
     - cron: '0 1 * * *'
   workflow_dispatch:
     inputs:
@@ -51,7 +49,8 @@ jobs:
         run: python bot_herbolaria_unificado.py
 
       - name: Commit y push del estado
+        if: always()
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Actualizar estado herbolaria [skip ci]"
-          file_pattern: "estado_herbolaria.json estado_largos_herbolaria.json ingredientes_usados.json ingredientes_largos_usados.json titulos_herbolaria_publicados.json titulos_largos_publicados.json videos_largos_recientes.json pendientes.md autocompletado_cache.json miniaturas_largos_historial.json"
+          file_pattern: "estado_herbolaria.json estado_largos_herbolaria.json ingredientes_usados.json ingredientes_largos_usados.json titulos_herbolaria_publicados.json titulos_largos_publicados.json"
