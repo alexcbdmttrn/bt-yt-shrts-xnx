@@ -36,7 +36,7 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 from moviepy.editor import (
-    AudioFileClip, CompositeAudioClip, ImageClip,
+    AudioClip, AudioFileClip, CompositeAudioClip, ImageClip,
     concatenate_audioclips, concatenate_videoclips, CompositeVideoClip,
 )
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter, ImageEnhance
@@ -2188,7 +2188,7 @@ Devuelve ESTRICTAMENTE este JSON:
                               headers={"Authorization": f"Bearer {DEEPSEEK_API_KEY}", "Content-Type": "application/json"},
                               json={"model": "deepseek-chat", "messages": [{"role": "user", "content": prompt + aviso_extra}],
                                     "temperature": 0.9, "max_tokens": 8000, "response_format": {"type": "json_object"}},
-                              timeout=150)
+                              timeout=240)
             r.raise_for_status()
             resp = r.json()["choices"][0]["message"]["content"].strip()
             resp = re.sub(r'`json\s*', '', resp).replace('`', '')
