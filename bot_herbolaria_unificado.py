@@ -3,7 +3,7 @@
 BOT HERBOLARIA UNIFICADO - SEO ELITE v4 (100% AUTOMATIZADO)
 Un solo archivo para:
   - SHORTS  (6 escenas, 25-30s, vertical)  → diario 12:00 CDMX
-  - LARGOS  (8 segmentos, 3-4min, horizontal) → cada 2 días 19:00 CDMX
+  - LARGOS  (10 segmentos, 8-12min por problema, horizontal) → cada 2 días 19:00 CDMX
 Modo: BOT_MODE=short|largo|auto (auto detecta por hora UTC o por antigüedad).
 Incluye: autocompletado real YouTube MX, títulos score 0-100, tags en capas con
 3 niveles de emergencia, 3 miniaturas con scoring + historial, SRT subidos,
@@ -79,7 +79,7 @@ ANCHO_L, ALTO_L = 1920, 1080          # largos 16:9
 ANCHO_S, ALTO_S = 1080, 1920          # shorts 9:16
 ESCENAS_SHORT = ["hook", "dato_1", "dato_2", "dato_3", "producto", "cta"]
 ORDEN_SEGMENTOS = ["hook", "problema", "ingrediente", "beneficio_1", "beneficio_2",
-                   "beneficio_3", "producto", "cta"]
+                   "beneficio_3", "producto", "preparacion", "precauciones", "cta"]
 Y_SUBTITULOS, Y_AVISO, Y_CTA = 1240, 150, 1420
 
 MAX_SHORTS_DIA = 1
@@ -1705,6 +1705,8 @@ def generar_capitulos_seo(duraciones, guion, ing, problema):
         f"Origen y uso tradicional de {ing}",
         beneficio("beneficio_1", 1), beneficio("beneficio_2", 2), beneficio("beneficio_3", 3),
         f"Producto con {ing} y cómo usarlo",
+        f"Cómo preparar y tomar {ing} paso a paso",
+        "Precauciones y quiénes deben consultar",
         "Contacto y cómo conseguirlo",
     ]
     lineas, acumulado = [], 0.0
@@ -1969,7 +1971,7 @@ def publicar_comentario_contacto(youtube, video_id, ingrediente="", problema="",
     except Exception as e:
         print(f"⚠️ Error comentario: {e}")
 
-def construir_descripcion_largo(ing, problema, gancho, contexto, capitulos, sugerencias):
+def construir_descripcion_largo(ing, problema, gancho, contexto, capitulos, sugerencias, producto_nombre=""):
     Ing = ing[:1].upper() + ing[1:]
     prob = problema.split(",")[0].strip().lower() if problema else ""
     linea1 = (f"{Ing} para {prob}: beneficios y uso tradicional | remedios naturales" if prob
@@ -1989,6 +1991,7 @@ def construir_descripcion_largo(ing, problema, gancho, contexto, capitulos, suge
 
 {contexto}
 
+🛒 PRODUCTO RELACIONADO EN LA TIENDA XANAX: {producto_nombre or Ing}
 📲 ¿QUIERES SABER MÁS O ADQUIRIR ESTE PRODUCTO?
 💬 WhatsApp: {WHATSAPP_NUMBER}
 📞 Teléfono: {TELEFONO_NUMBER}
@@ -2106,7 +2109,7 @@ def ia_genera_guion_largo(producto, ingrediente, tema_viral, sugerencias):
     prohibidas_str = ", ".join(f'"{p}"' for p in HARD_TERMS[:60]) + "..."
     reales_txt = "\n".join("- " + f for f in frases_reales) if frases_reales else "- (sin datos; usa remedios naturales, beneficios, propiedades)"
 
-    prompt = f"""Eres guionista experto en salud natural, SEO para YouTube y herbolaria mexicana. Creas videos LARGOS (3 a 4 minutos, horizontal) optimizados para búsquedas reales y 100% SEGUROS ante las políticas de YouTube.
+    prompt = f"""Eres guionista experto en salud natural, SEO para YouTube y herbolaria mexicana. Creas videos LARGOS (8 a 12 minutos, horizontal, POR PROBLEMA) optimizados para búsquedas reales y 100% SEGUROS ante las políticas de YouTube.
 
 📦 PRODUCTO COMPLETO:
 NOMBRE: {producto.get('nombre')}
@@ -2127,17 +2130,19 @@ MODO DE EMPLEO: {producto.get('MODO DE EMPLEO / DOSIS')}
 
 🔑 KEYWORDS GENERALES: {', '.join(kws)}
 
-⚠️ DURACIÓN OBJETIVO 3 A 4 MINUTOS. Sé directo, sin relleno.
+⚠️ DURACIÓN OBJETIVO 8 A 12 MINUTOS (1,400-1,900 palabras). Profundidad real, sin relleno: historia, preparación paso a paso, dosis tradicionales, precauciones y preguntas frecuentes.
 
-🎬 ESTRUCTURA OBLIGATORIA (8 segmentos):
-1. "hook" (35-45 palabras): ⚠️ La PRIMERA ORACIÓN debe decir el nombre del ingrediente Y el beneficio principal en menos de 15 palabras. Ejemplo: "La zarzaparrilla es la raíz que tu circulación estaba esperando."
-2. "problema" (65-80): el problema/síntoma de la audiencia ({problema}).
-3. "ingrediente" (95-110): presenta el ingrediente, origen breve. Menciona su nombre al menos 2 veces.
-4. "beneficio_1" (65-80): primer beneficio según la tradición.
-5. "beneficio_2" (65-80): segundo beneficio.
-6. "beneficio_3" (65-80): tercer beneficio.
-7. "producto" (120-140): presenta {producto.get('nombre')}, cómo contiene el ingrediente y modo de empleo.
-8. "cta" (100-120): resumen breve + DEBE terminar EXACTAMENTE con: "¿Quieres saber más o adquirir este producto? Contáctanos por WhatsApp o a nuestro asesor por Telegram, los contactos están en la descripción."
+🎬 ESTRUCTURA OBLIGATORIA (10 segmentos, problema primero):
+1. "hook" (60-80 palabras): PRIMERA ORACIÓN nombra el problema ({problema}) y el ingrediente {ingrediente} en menos de 15 palabras.
+2. "problema" (180-220): el problema a fondo, síntomas, por qué la gente busca remedios.
+3. "ingrediente" (200-240): origen, historia y uso tradicional en México. Nombre al menos 3 veces.
+4. "beneficio_1" (160-190): primer beneficio según la tradición, con ejemplo cotidiano.
+5. "beneficio_2" (160-190): segundo beneficio.
+6. "beneficio_3" (160-190): tercer beneficio.
+7. "producto" (150-180): MITAD DEL VIDEO. Presenta {producto.get('nombre')} de la tienda Xanax, cómo contiene el ingrediente, modo de empleo, e invita a pedirlo por WhatsApp/Telegram (contactos en descripción, sin decir números).
+8. "preparacion" (200-240): cómo preparar y tomar el remedio tradicional paso a paso, cantidades y frecuencia según la tradición.
+9. "precauciones" (150-180): quiénes deben consultar antes, interacciones generales, disclaimer educativo.
+10. "cta" (120-150): resumen + recordatorio del producto {producto.get('nombre')} + DEBE terminar EXACTAMENTE con: "¿Quieres saber más o adquirir este producto? Contáctanos por WhatsApp o a nuestro asesor por Telegram, los contactos están en la descripción."
 
 REGLAS:
 - Si el ingrediente suena a saborizante, habla del ingrediente REAL.
@@ -2167,6 +2172,8 @@ Devuelve ESTRICTAMENTE este JSON:
     "beneficio_2": {{"texto": "...", "texto_pantalla": "...", "query_pexels": "..."}},
     "beneficio_3": {{"texto": "...", "texto_pantalla": "...", "query_pexels": "..."}},
     "producto": {{"texto": "...", "texto_pantalla": "...", "query_pexels": "..."}},
+    "preparacion": {{"texto": "...", "texto_pantalla": "...", "query_pexels": "..."}},
+    "precauciones": {{"texto": "...", "texto_pantalla": "...", "query_pexels": "..."}},
     "cta": {{"texto": "...", "texto_pantalla": "...", "query_pexels": "..."}}
   }},
   "gancho_descripcion": "Gancho SEO con keyword (máx 90 caracteres)",
@@ -2180,7 +2187,7 @@ Devuelve ESTRICTAMENTE este JSON:
             r = requests.post("https://api.deepseek.com/v1/chat/completions",
                               headers={"Authorization": f"Bearer {DEEPSEEK_API_KEY}", "Content-Type": "application/json"},
                               json={"model": "deepseek-chat", "messages": [{"role": "user", "content": prompt + aviso_extra}],
-                                    "temperature": 0.9, "max_tokens": 4000, "response_format": {"type": "json_object"}},
+                                    "temperature": 0.9, "max_tokens": 8000, "response_format": {"type": "json_object"}},
                               timeout=150)
             r.raise_for_status()
             resp = r.json()["choices"][0]["message"]["content"].strip()
@@ -2206,6 +2213,9 @@ Devuelve ESTRICTAMENTE este JSON:
                 aviso_extra = f"\n\n⚠️ La primera oración del hook DEBE nombrar '{real}' y su beneficio."
                 raise ValueError("El hook no nombra el ingrediente al inicio")
             palabras = sum(len(segs[k]["texto"].split()) for k in ORDEN_SEGMENTOS)
+            if palabras < 1300:
+                aviso_extra = f"\n\n⚠️ El guion quedó corto ({palabras} palabras). Necesito 1,400-1,900 palabras, segmentos más desarrollados."
+                raise ValueError(f"Guion corto: {palabras} palabras")
             print(f"   📏 Guion: {palabras} palabras (~{palabras / 2.7 / 60:.1f} min)")
             data["ingrediente_real"] = real
             print(f"✅ Guion largo listo. Ingrediente real: {real}")
@@ -2377,7 +2387,7 @@ def ejecutar_largo():
     segmentos_img, segmentos_info = [], []
     for i, clave in enumerate(ORDEN_SEGMENTOS):
         seg = guion["segmentos"][clave]
-        print(f"\n🎬 Segmento {i + 1}/8: {clave}")
+        print(f"\n🎬 Segmento {i + 1}/{len(ORDEN_SEGMENTOS)}: {clave}")
         img_path = f"img_largo_{i}.jpg"
         if clave in ("producto", "cta"):
             if not componer_producto_horizontal(producto["imagen_url"], fondo_producto, img_path):
@@ -2417,7 +2427,8 @@ def ejecutar_largo():
     creds = obtener_credenciales_youtube()
     youtube = build("youtube", "v3", credentials=creds)
     descripcion = construir_descripcion_largo(ing_real, problema, guion.get("gancho_descripcion", ""),
-                                              guion.get("contexto_descripcion", ""), capitulos, sugerencias)
+                                              guion.get("contexto_descripcion", ""), capitulos, sugerencias,
+                                              producto.get("nombre", ""))
     body = {
         "snippet": {"title": titulo[:100], "description": descripcion,
                     "tags": [], "categoryId": "26", "defaultLanguage": "es", "defaultAudioLanguage": "es"},
