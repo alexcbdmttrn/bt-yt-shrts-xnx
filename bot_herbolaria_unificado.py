@@ -941,14 +941,14 @@ def deberia_publicar_ahora(estado, modo):
         print(f"✅ Límite diario de {modo}s alcanzado.")
         return False
     forzar = os.getenv("FORZAR_PUBLICACION", "0") == "1"
-    if not forzar and HORA_EXCLUIR_INICIO <= ahora.hour < HORA_EXCLUIR_FIN:
+    if modo == "short" and not forzar and HORA_EXCLUIR_INICIO <= ahora.hour < HORA_EXCLUIR_FIN:
         print(f"🌙 Madrugada ({ahora.hour}h CDMX). No publico.")
         return False
     ultima = estado.get("ultima_publicacion")
     if ultima and not forzar:
         diff = (ahora - datetime.fromisoformat(ultima)).total_seconds() / 3600
         if modo == "largo":
-            intervalo = random.uniform(INTERVALO_LARGO_MIN_HORAS, INTERVALO_LARGO_MAX_HORAS)
+            intervalo = INTERVALO_LARGO_MIN_HORAS
         else:
             intervalo = random.uniform(INTERVALO_SHORT_MIN_HORAS, INTERVALO_SHORT_MAX_HORAS)
         if diff < intervalo:
